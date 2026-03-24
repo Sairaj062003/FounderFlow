@@ -1,0 +1,16 @@
+[project]
+name = "founderflow"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "langchain>=0.3.27",
+    "langchain-core>=0.3.76",
+    "langchain-google-genai>=2.1.10",
+    "langchain-groq>=0.3.2",
+    "langchain-mcp-adapters>=0.1.9",
+    "langchain-ollama>=0.3.8",
+    "langgraph>=0.6.7",
+    "mcp>=1.14.0",
+]

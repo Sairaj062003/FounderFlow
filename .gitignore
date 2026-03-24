@@ -1,0 +1,46 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+meta_tokens
+
+# Credentials and Tokens
+servers/credentials.json
+servers/token.json
+credentials.json
+token.json
+token.pkl
+token_*.pkl
+.env
+error.log
+
+
+*.json
+*.pkl
+.env
+node_modules/
+
+# IDE and System files
+.vscode/
+.idea/
+*.swp
+*.log
+
+*.json

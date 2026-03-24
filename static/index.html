@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FounderFlow | AI Console</title>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600&family=Inter:wght@300;400;500&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --bg-outer: #0a0c10;
+            --bg-inner: #1a1f26;
+            /* Slightly warmer/lighter than outer for separation */
+            --primary: #5865f2;
+            --primary-glow: rgba(88, 101, 242, 0.4);
+            --success: #23a559;
+            --danger: #da373c;
+            --text-main: #f2f3f5;
+            --text-muted: #94a3b8;
+            --border: rgba(255, 255, 255, 0.08);
+            --glass: rgba(255, 255, 255, 0.03);
+            --accent-gradient: linear-gradient(135deg, #a5b4fc 0%, #d8b4fe 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-outer);
+            background-image:
+                radial-gradient(at 0% 0%, rgba(88, 101, 242, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.15) 0px, transparent 50%);
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        .app-window {
+            width: 95%;
+            max-width: 1200px;
+            height: 92vh;
+            background: var(--bg-inner);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 50px 100px -20px rgba(0, 0, 0, 0.9);
+            position: relative;
+            overflow: hidden;
+            animation: appAppear 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes appAppear {
+            from {
+                opacity: 0;
+                transform: scale(0.98) translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        header {
+            padding: 24px 32px;
+            background: rgba(0, 0, 0, 0.4);
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 10;
+        }
+
+        .brand-logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 24px;
+            font-weight: 600;
+            letter-spacing: -0.8px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .status-pill {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 100px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-muted);
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 12px var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                opacity: 1;
+                transform: scale(1);
+            }
+
+            50% {
+                opacity: 0.4;
+                transform: scale(1.2);
+            }
+
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .chat-container {
+            flex: 1;
+            padding: 40px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+
+        .message-wrapper {
+            display: flex;
+            flex-direction: column;
+            max-width: 80%;
+            animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .wrapper-ai {
+            align-self: flex-start;
+        }
+
+        .wrapper-user {
+            align-self: flex-end;
+        }
+
+        .bubble {
+            padding: 16px 22px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.6;
+            word-wrap: break-word;
+        }
+
+        .wrapper-ai .bubble {
+            background: var(--glass);
+            border: 1px solid var(--border);
+            border-bottom-left-radius: 4px;
+            color: var(--text-main);
+        }
+
+        .wrapper-user .bubble {
+            background: var(--primary);
+            color: white;
+            border-bottom-right-radius: 4px;
+            box-shadow: 0 10px 25px var(--primary-glow);
+            font-weight: 500;
+        }
+
+        /* HARDCODED WELCOME SECTION */
+        .welcome-hero {
+            text-align: left;
+            margin-bottom: 20px;
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid var(--border);
+        }
+
+        .welcome-hero h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 32px;
+            margin-bottom: 12px;
+            color: white;
+        }
+
+        .welcome-hero p {
+            color: var(--text-muted);
+            font-size: 17px;
+            max-width: 650px;
+            line-height: 1.5;
+        }
+
+        .highlight {
+            color: #a5b4fc;
+            font-weight: 600;
+        }
+
+        /* ACTION CARD */
+        .action-card {
+            background: rgba(88, 101, 242, 0.08);
+            border: 1px solid rgba(88, 101, 242, 0.4);
+            border-radius: 20px;
+            padding: 24px;
+            margin-top: 15px;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+            animation: cardGrow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes cardGrow {
+            from {
+                opacity: 0;
+                transform: scale(0.95) translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .card-label {
+            font-size: 12px;
+            font-weight: 700;
+            color: #818cf8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .data-preview {
+            background: #0d1117;
+            border-radius: 12px;
+            padding: 20px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #f0f6fc;
+            border: 1px solid var(--border);
+            max-height: 300px;
+            overflow-y: auto;
+            line-height: 1.4;
+        }
+
+        .card-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .footer-text {
+            font-size: 14px;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 16px;
+        }
+
+        .btn-round {
+            width: 54px;
+            height: 54px;
+            border-radius: 50%;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            color: white;
+            position: relative;
+        }
+
+        .btn-round svg {
+            width: 28px;
+            height: 28px;
+        }
+
+        .btn-confirm {
+            background: var(--success);
+            box-shadow: 0 10px 20px rgba(35, 165, 89, 0.3);
+        }
+
+        .btn-confirm:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: #2ebd6a;
+            box-shadow: 0 15px 30px rgba(35, 165, 89, 0.5);
+        }
+
+        .btn-cancel {
+            background: var(--danger);
+            box-shadow: 0 10px 20px rgba(218, 55, 60, 0.3);
+        }
+
+        .btn-cancel:hover {
+            transform: translateY(-5px) scale(1.1);
+            background: #f14247;
+            box-shadow: 0 15px 30px rgba(218, 55, 60, 0.5);
+        }
+
+        /* TOOLTIP HINT */
+        .btn-round::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            font-size: 12px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+            border: 1px solid var(--border);
+        }
+
+        .btn-round:hover::after {
+            opacity: 1;
+        }
+
+        .input-wrapper {
+            padding: 30px 40px;
+            background: rgba(0, 0, 0, 0.4);
+            border-top: 1px solid var(--border);
+            display: flex;
+            gap: 20px;
+        }
+
+        .main-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 20px 28px;
+            color: var(--text-main);
+            font-size: 16px;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .main-input:focus {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(88, 101, 242, 0.15);
+        }
+
+        .action-button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            flex-shrink: 0;
+        }
+
+        .action-button:hover {
+            transform: translateY(-4px);
+            background: #6a76f5;
+            box-shadow: 0 15px 30px var(--primary-glow);
+        }
+
+        .spinner {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            border-top-color: white;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-window">
+        <header>
+            <div class="brand-logo">FounderFlow</div>
+            <div class="status-pill">
+                <div class="pulse-dot"></div>
+                System Active
+            </div>
+        </header>
+
+        <div class="chat-container" id="chatContainer">
+            <!-- HARDCODED WELCOME CONTENT -->
+            <div class="welcome-hero">
+                <h1>Welcome to <span class="highlight">FounderFlow</span>.</h1>
+                <p>
+                    I'm your high-performance AI assistant. I can manage your
+                    <span class="highlight">Email</span>,
+                    <span class="highlight">Google Calendar</span>, and
+                    <span class="highlight">Instagram</span>
+                    through advanced automated workflows.
+                </p>
+                <div style="margin-top: 18px; font-size: 15px; color: #a5b4fc; font-weight: 500;">
+                    How can I assist you right now?
+                </div>
+            </div>
+        </div>
+
+        <div class="input-wrapper">
+            <input type="text" class="main-input" id="userInput" placeholder="Ask for a draft, a meeting, or a post..."
+                onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="action-button" onclick="sendMessage()" id="sendBtn">
+                <svg id="sendIcon" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                    stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                </svg>
+                <div class="spinner" id="loader"></div>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let sessionId = null;
+        const chatContainer = document.getElementById('chatContainer');
+        const userInput = document.getElementById('userInput');
+        const loader = document.getElementById('loader');
+        const sendIcon = document.getElementById('sendIcon');
+
+        function appendMessage(role, text) {
+            const wrapper = document.createElement('div');
+            wrapper.className = `message-wrapper wrapper-${role}`;
+
+            const bubble = document.createElement('div');
+            bubble.className = 'bubble';
+            bubble.innerText = text;
+
+            wrapper.appendChild(bubble);
+            chatContainer.appendChild(wrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            return wrapper;
+        }
+
+        function showToolApproval(data) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'message-wrapper wrapper-ai';
+            wrapper.style.maxWidth = '100%'; // Allow card to be wide
+
+            const card = document.createElement('div');
+            card.className = 'action-card';
+
+            const label = document.createElement('div');
+            label.className = 'card-label';
+            label.innerHTML = `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg> SYSTEM VERIFICATION: ${data.tool}`;
+
+            const preview = document.createElement('div');
+            preview.className = 'data-preview';
+            preview.innerText = JSON.stringify(data.args, null, 2);
+
+            const footer = document.createElement('div');
+            footer.className = 'card-footer';
+            footer.innerHTML = `<div class="footer-text">Awaiting your authorization...</div>`;
+
+            const buttons = document.createElement('div');
+            buttons.className = 'action-buttons';
+
+            const approveBtn = document.createElement('button');
+            approveBtn.className = 'btn-round btn-confirm';
+            approveBtn.dataset.tooltip = "Confirm & Execute";
+            approveBtn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+            approveBtn.onclick = () => processApproval(true, card);
+
+            const rejectBtn = document.createElement('button');
+            rejectBtn.className = 'btn-round btn-cancel';
+            rejectBtn.dataset.tooltip = "Decline & Revise";
+            rejectBtn.innerHTML = `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`;
+            rejectBtn.onclick = () => {
+                const feedback = prompt("What modifications are required?");
+                if (feedback !== null) processApproval(false, card, feedback);
+            };
+
+            buttons.appendChild(rejectBtn);
+            buttons.appendChild(approveBtn);
+            footer.appendChild(buttons);
+
+            card.appendChild(label);
+            card.appendChild(preview);
+            card.appendChild(footer);
+            wrapper.appendChild(card);
+            chatContainer.appendChild(wrapper);
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        async function sendMessage() {
+            const text = userInput.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            userInput.value = '';
+            setLoading(true);
+
+            try {
+                const res = await fetch('/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ query: text, session_id: sessionId })
+                });
+                const data = await res.json();
+                sessionId = data.session_id;
+
+                if (data.message && data.message !== "Processing..." && data.message !== "Please approve the following action:") {
+                    appendMessage('ai', data.message);
+                }
+
+                if (data.needs_approval) {
+                    showToolApproval(data.approval_data);
+                }
+            } catch (err) {
+                appendMessage('ai', "Critical Error: Cannot communicate with FounderFlow engine.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        async function processApproval(isApproved, element, feedback = null) {
+            element.style.opacity = '0.4';
+            element.style.pointerEvents = 'none';
+            setLoading(true);
+
+            try {
+                const res = await fetch('/approve', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        session_id: sessionId,
+                        approved: isApproved,
+                        feedback: feedback
+                    })
+                });
+                const data = await res.json();
+
+                if (data.message && data.message !== "Task processed.") {
+                    appendMessage('ai', data.message);
+                }
+
+                if (data.needs_approval) {
+                    showToolApproval(data.approval_data);
+                }
+
+                element.innerHTML = `<div style="text-align: center; color: ${isApproved ? 'var(--success)' : 'var(--danger)'}; padding: 20px; font-weight: 700; font-size: 16px; letter-spacing: 1px;">${isApproved ? '✓ ACTION AUTHORIZED' : '✗ ACTION REJECTED'}</div>`;
+            } catch (err) {
+                appendMessage('ai', "Authorization failed. Check server status.");
+            } finally {
+                setLoading(false);
+            }
+        }
+
+        function setLoading(isActive) {
+            loader.style.display = isActive ? 'block' : 'none';
+            sendIcon.style.display = isActive ? 'none' : 'block';
+        }
+    </script>
+</body>
+
+</html>

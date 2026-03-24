@@ -1,0 +1,37 @@
+# FounderFlow AI - Tool to Send Meeting Invitations
+
+@mcp.tool(name = "sendMeetingInvitation")
+def sendMeetingInvitation(meeting_link: str, event_name: str, start_time: str, attendee_emails: list[str]):
+    """
+    Send meeting invitation emails to attendees.
+    Only call this tool when the user explicitly asks to send invitations.
+    
+    Args:
+        meeting_link: The Google Meet link
+        event_name: Name of the meeting
+        start_time: Start time of the meeting
+        attendee_emails: List of attendee email addresses
+    """
+    try:
+        for email in attendee_emails:
+            result = sendEmail(EmailDraft(
+                subject=f"Invitation: {event_name}",
+                body=f"""Hi,
+
+You are invited to the following meeting:
+
+📅 {event_name}
+🕒 Starts: {start_time}
+🔗 Google Meet link: {meeting_link}
+
+See you there!
+                """,
+                destination_address=email
+            ))
+            
+            if not result.get("success"):
+                return {"success": False, "message": f"Failed to send invitation to {email}"}
+        
+        return {"success": True, "message": "Meeting invitations have been sent"}
+    except Exception as e:
+        return {"success": False, "message": f"Error sending invitations: {str(e)}"}
