@@ -18,6 +18,9 @@ wheels/
 
 # Virtual environments
 .venv
+venv/
+venv
+.venv/
 
 meta_tokens
 

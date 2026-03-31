@@ -38,7 +38,7 @@ class AgentState(TypedDict):
 checkpointer = MemorySaver()
 
 # Tools that need user approval
-APPROVAL_TOOLS = {"composeEmail", "scheduleMeet", "createImage"}
+APPROVAL_TOOLS = {"composeEmail", "scheduleMeet", "createImage", "searchLeads"}
 
 def get_tool_name(messages, tool_call_id: str) -> str | None:
     for msg in reversed(messages):
@@ -54,13 +54,22 @@ class UserRequest(BaseModel):
     session_id: str | None = None
 
 SYSTEM_PROMPT = """You are FounderFlow AI, a high-performance assistant. 
-You MUST use tools for Email, Meetings, and Instagram.
+You MUST use tools for Email, Meetings, Instagram, and Lead Generation.
 
 Email Flow:
 1. Call `composeEmail` with the user's request.
 2. Wait for user approval.
 3. If approved, call `sendEmail` with the draft.
 4. If user gives feedback, call `composeEmail` again with previous_draft and their feedback.
+
+Lead Generation Flow:
+1. When user asks to find leads, prospects, or contacts, call `searchLeads` with their criteria.
+   - Extract keywords, industry, persona, company, and location from their request.
+   - Example: "Find engineering leaders in cloud SaaS companies" → keywords=["cloud", "engineering"], industry="SaaS", persona="engineering leader"
+2. Wait for user approval before running the search.
+3. Present the results as a structured lead report with scores and summaries.
+4. If user asks to score a specific person, use `scoreLeadProfile`.
+5. If user asks to see the last report again, use `getLeadReport`.
 
 Always be helpful and structured."""
 
@@ -130,6 +139,23 @@ def create_approval_summary(tool_name: str, tool_result):
 
 Ready to generate"""
     
+    elif tool_name == "searchLeads":
+        keywords = data.get("keywords", [])
+        industry = data.get("industry", "Any")
+        persona = data.get("persona", "Any")
+        company = data.get("company", "Any")
+        location = data.get("location", "Any")
+        
+        return f"""🔍 **Lead Search**
+
+**Keywords:** {', '.join(keywords) if keywords else 'None'}
+**Industry:** {industry}
+**Persona:** {persona}
+**Company:** {company}
+**Location:** {location}
+
+*This will search multiple sources and crawl the web.*"""
+    
     return f"**{tool_name}**\n{content_text}"
 
 
@@ -143,7 +169,8 @@ async def get_agent_app():
     client = MultiServerMCPClient({
         "Email": {"url": "http://localhost:8001/mcp", "transport": "streamable_http"},
         "Meet_Schedule": {"url": "http://localhost:8002/mcp", "transport": "streamable_http"},
-        "Instagram": {"url": "http://localhost:8000/mcp", "transport": "streamable_http"}
+        "Instagram": {"url": "http://localhost:8000/mcp", "transport": "streamable_http"},
+        "Lead_Gen": {"url": "http://localhost:8003/mcp", "transport": "streamable_http"}
     })
     
     tools = await client.get_tools()

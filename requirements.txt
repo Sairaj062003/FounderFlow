@@ -16,3 +16,11 @@ Pillow
 requests
 fastapi
 uvicorn
+# Lead Generation dependencies
+aiohttp
+rapidfuzz
+beautifulsoup4
+trafilatura
+playwright
+google-search-results
+newsapi-python
